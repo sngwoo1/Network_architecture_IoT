@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스마트 캠퍼스 대시보드</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<section id="login-view" class="login">
+  <form id="login-form">
+    <h1>스마트 캠퍼스 IoT</h1>
+    <label>아이디 <input id="username" autocomplete="username" required></label>
+    <label>비밀번호 <input id="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">로그인</button>
+    <p id="login-error" class="error"></p>
+  </form>
+</section>
+
+<section id="app-view" hidden>
+  <header>
+    <div>
+      <h1>스마트 캠퍼스 대시보드</h1>
+      <div class="meta">prefix <b id="prefix">-</b> · 학번 <b id="sid">-</b> · <span id="who"></span></div>
+    </div>
+    <div class="right">
+      <div id="clock" class="clock"></div>
+      <div class="meta">SSE <span id="sse" class="pill">연결 중</span> · 브로커 <span id="mqtt" class="pill">-</span></div>
+      <button id="logout" class="ghost">로그아웃</button>
+    </div>
+  </header>
+  <main>
+    <div id="rooms" class="rooms"></div>
+    <aside>
+      <h2>경보 <span id="alert-count" class="count">0</span></h2>
+      <ul id="alerts" class="alerts"></ul>
+      <h2>처리 통계</h2>
+      <div id="stats" class="stats"></div>
+    </aside>
+  </main>
+</section>
+<script src="/app.js"></script>
+</body>
+</html>
