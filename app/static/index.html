@@ -8,16 +8,26 @@
 </head>
 <body>
 <section id="login-view" class="login">
+  <div class="login-brand"><span class="mark" aria-hidden="true"></span>Smart Campus IoT</div>
   <form id="login-form">
-    <h1>스마트 캠퍼스 IoT</h1>
-    <label>아이디 <input id="username" autocomplete="username" required></label>
-    <label>비밀번호 <input id="password" type="password" autocomplete="current-password" required></label>
+    <h1>로그인</h1>
+    <p class="welcome"><b>스마트 캠퍼스 IoT</b>에 오신 것을 환영합니다</p>
+    <div class="field">
+      <input id="username" autocomplete="username" placeholder=" " required>
+      <label for="username">사용자 아이디</label>
+    </div>
+    <div class="field">
+      <input id="password" type="password" autocomplete="current-password" placeholder=" " required>
+      <label for="password">비밀번호</label>
+    </div>
+    <p id="login-error" class="error" role="alert"></p>
     <button type="submit">로그인</button>
-    <p id="login-error" class="error"></p>
   </form>
+  <p class="login-foot">네트워크구조및설계 기말 프로젝트 · 스마트 캠퍼스 IoT 서비스</p>
 </section>
 
 <section id="app-view" hidden>
+  <div class="topbar">
   <header>
     <div>
       <h1>스마트 캠퍼스 대시보드</h1>
@@ -29,6 +39,8 @@
       <button id="logout" class="ghost">로그아웃</button>
     </div>
   </header>
+  <nav id="room-tabs" class="tabs" aria-label="방 선택"></nav>
+  </div>
   <main>
     <div id="rooms" class="rooms"></div>
     <aside>

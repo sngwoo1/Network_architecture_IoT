@@ -11,6 +11,7 @@ const state = {
   hist: new Map(),                     // device_id → [number]
   alerts: [],
   alertingDevs: new Set(),
+  room: null,                          // 상단 바에서 고른 방 (null = 전체)
   es: null,
   dirty: true,
 };
@@ -172,9 +173,12 @@ function render() {
     if (!byRoom.has(d.room)) byRoom.set(d.room, []);
     byRoom.get(d.room).push(d);
   }
+  const rooms = [...byRoom.keys()].sort();
+  if (state.room !== null && !byRoom.has(state.room)) state.room = null;   // 고른 방이 사라지면 전체로
+  renderTabs(rooms);
   const root = $("rooms");
   root.replaceChildren();
-  for (const room of [...byRoom.keys()].sort()) {
+  for (const room of state.room === null ? rooms : [state.room]) {
     const box = el("div", "room");
     box.appendChild(el("h2", null, `방 ${room}`));
     const grid = el("div", "devs");
@@ -195,6 +199,24 @@ function render() {
     ul.appendChild(li);
   }
   $("alert-count").textContent = state.alerts.length;
+}
+
+// 상단 바: 방 이름을 코드에 적지 않고 기기 목록에서 만든다 → 방이 늘거나 이름이 바뀌어도 그대로 동작
+let tabKey = "";
+function renderTabs(rooms) {
+  const key = JSON.stringify([rooms, state.room]);
+  if (key === tabKey) return;            // 바뀐 것이 없으면 다시 만들지 않는다 (클릭·포커스가 끊기지 않게)
+  tabKey = key;
+  const nav = $("room-tabs");
+  const hadFocus = nav.contains(document.activeElement);
+  nav.replaceChildren();
+  for (const room of [null, ...rooms]) {
+    const b = el("button", null, room === null ? "전체" : room);
+    if (room === state.room) b.setAttribute("aria-current", "true");
+    b.addEventListener("click", () => { state.room = room; state.dirty = true; });
+    nav.appendChild(b);
+    if (room === state.room && hadFocus) b.focus();
+  }
 }
 
 function deviceCard(d) {
