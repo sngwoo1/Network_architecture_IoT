@@ -3,6 +3,7 @@
   --ok: #16a34a; --stale: #d97706; --off: #dc2626; --accent: #2563eb;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* .login 의 display:grid 가 hidden 속성을 덮어쓰지 않게 */
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif;
        background: var(--bg); color: var(--ink); font-size: 14px; }
 h1 { font-size: 20px; margin: 0 0 4px; }

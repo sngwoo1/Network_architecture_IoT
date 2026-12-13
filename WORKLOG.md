@@ -92,3 +92,23 @@ Claude가 만들거나 수정한 파일, 실행한 명령, 그 이유를 시간�
 - 저장소 로컬 git 설정: user.name=ssaby, user.email=사용자 지정 이메일 (전역 설정은 건드리지 않음).
 - 기본 브랜치 이름 master → main.
 - .env·grade-report/·DB 파일은 .gitignore로 제외한 상태로 전체 파일 첫 커밋.
+
+## 2026-12-13 #11 — 프로젝트 정리 PDF 작성
+- 사용자용 설명서 `~/network_fianl_project/프로젝트_정리.pdf` (7쪽) 생성. 저장소 밖에 두어 커밋 대상 아님.
+- 내용: 프로젝트 개요·구조도, 용어, CONTRACT 요약, 만든 파일과 처리 흐름, 채점 결과, 남은 일, 면담 예상 질문.
+- 만드는 방법: HTML로 작성 → Windows Edge headless로 PDF 출력 (Docker Desktop 꺼져 있고 reportlab 설치 불가).
+
+## 2026-12-13 #12 — 교안 Troubleshooting 대조 점검 (코드 변경 없음)
+- ppt/ 교안 W2·W3·W5·W6·W7의 Troubleshooting·Common Failure Modes 슬라이드를 뽑아 프로젝트와 대조.
+- 발견: SSE `?token=` JWT가 uvicorn 접근 로그에 그대로 남음 (W7 SSE 함정 ③ "URL 토큰은 로그 유출 주의"). 수정은 사용자 결정 대기.
+- 참고 수준: SSE `id:` 이어받기 없음, HTTP/1.1 탭 6개 제한, 재시작 시 JWT 키 재생성으로 재로그인 필요(설계 의도).
+- [AI_LOG 후보] 토큰 로그 노출은 AI가 작성한 코드의 실제 결함.
+
+## 2026-12-13 #13 — 로그인해도 화면이 안 바뀌는 버그 수정
+- 증상(사용자 발견): 로그인 버튼을 눌러도 로그인 화면이 그대로 남음. 오류 문구도 없음.
+- 관찰: 서버 로그에서 `POST /auth/login` 200, 이후 devices·readings·events 요청도 모두 200 → 인증이 아니라 화면 문제.
+- 원인: `style.css`의 `.login { display: grid }`가 `hidden` 속성의 기본 `display: none`을 덮어씀. 대시보드는 로그인 화면(높이 100vh) 아래쪽에 그려지고 있었음.
+- 수정: `app/static/style.css`에 `[hidden] { display: none !important; }` 추가 후 app 이미지 재빌드.
+- 확인: 로그인 성공 직후의 DOM 상태를 재현해 수정 전후 화면 비교. 실제 브라우저 확인은 사용자 몫.
+- 놓친 이유: 공개 채점기와 이전 테스트는 API만 확인하고 화면은 열어 보지 않음.
+- [AI_LOG 후보] AI가 작성한 화면 코드의 결함을 사용자가 실행해 보고 발견.
