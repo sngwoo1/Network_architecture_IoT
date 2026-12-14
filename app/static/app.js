@@ -12,6 +12,7 @@ const state = {
   alerts: [],
   alertingDevs: new Set(),
   room: null,                          // 상단 바에서 고른 방 (null = 전체)
+  erp: false,                          // 통합정보 화면을 보고 있는가 (erp.js)
   es: null,
   dirty: true,
 };
@@ -176,6 +177,11 @@ function render() {
   const rooms = [...byRoom.keys()].sort();
   if (state.room !== null && !byRoom.has(state.room)) state.room = null;   // 고른 방이 사라지면 전체로
   renderTabs(rooms);
+  $("erp").hidden = !state.erp; $("dash").hidden = state.erp;
+  if (state.erp) {                       // 표는 1초에 한 번까지만 다시 그린다 (burst 대비)
+    if (Date.now() - erp.drawn >= 1000) renderErp(); else state.dirty = true;
+    return;
+  }
   const root = $("rooms");
   root.replaceChildren();
   for (const room of state.room === null ? rooms : [state.room]) {
@@ -204,18 +210,22 @@ function render() {
 // 상단 바: 방 이름을 코드에 적지 않고 기기 목록에서 만든다 → 방이 늘거나 이름이 바뀌어도 그대로 동작
 let tabKey = "";
 function renderTabs(rooms) {
-  const key = JSON.stringify([rooms, state.room]);
+  const key = JSON.stringify([rooms, state.room, state.erp]);
   if (key === tabKey) return;            // 바뀐 것이 없으면 다시 만들지 않는다 (클릭·포커스가 끊기지 않게)
   tabKey = key;
   const nav = $("room-tabs");
   const hadFocus = nav.contains(document.activeElement);
   nav.replaceChildren();
-  for (const room of [null, ...rooms]) {
-    const b = el("button", null, room === null ? "전체" : room);
-    if (room === state.room) b.setAttribute("aria-current", "true");
-    b.addEventListener("click", () => { state.room = room; state.dirty = true; });
+  const add = (label, on, pick, cls) => {
+    const b = el("button", cls, label);
+    if (on) b.setAttribute("aria-current", "true");
+    b.addEventListener("click", () => { pick(); state.dirty = true; });
     nav.appendChild(b);
-    if (room === state.room && hadFocus) b.focus();
+    if (on && hadFocus) b.focus();
+  };
+  add("통합정보", state.erp, () => { state.erp = true; erp.drawn = 0; }, "erp-tab");
+  for (const room of [null, ...rooms]) {
+    add(room === null ? "전체" : room, !state.erp && room === state.room, () => { state.erp = false; state.room = room; });
   }
 }
 
@@ -228,6 +238,7 @@ function deviceCard(d) {
   const data = state.latest.get(d.device_id);
   card.appendChild(el("div", "val", data && VIEW[d.type] ? VIEW[d.type](data)[0] : "-"));
   if (d.type !== "imu") card.appendChild(sparkline(state.hist.get(d.device_id) || []));
+  if (CARD_RULE[d.type]) card.appendChild(el("div", "rule", `경보 조건: ${CARD_RULE[d.type]}`));
   card.appendChild(el("div", "seen", `마지막 수신 ${fmtTime(d.last_seen)}`));
   if (d.type === "vent") card.appendChild(ventControls(d));
   return card;

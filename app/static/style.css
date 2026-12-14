@@ -69,6 +69,7 @@ main { display: grid; grid-template-columns: 1fr 320px; gap: 20px; padding: 20px
 .dev .top { display: flex; justify-content: space-between; align-items: center; }
 .dev .id { font-weight: 600; }
 .dev .val { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dev .rule { font-size: 12px; }
 .dev .seen { color: var(--muted); font-size: 12px; }
 .dev svg { width: 100%; height: 34px; }
 .dev svg polyline { fill: none; stroke: var(--accent); stroke-width: 1.8; vector-effect: non-scaling-stroke; }
@@ -88,5 +89,50 @@ aside { background: var(--card); border-radius: 14px; padding: 2px 18px 18px; bo
 .count { background: var(--off); color: #fff; border-radius: 10px; padding: 0 8px; font-size: 12px; }
 .stats { color: var(--muted); font-size: 12px; line-height: 1.7; }
 
+/* ── 통합정보 (ERP 형식) ── */
+.tabs .erp-tab { margin-right: 8px; }
+.erp { display: grid; grid-template-columns: 190px minmax(0, 1fr); min-height: calc(100vh - 124px); }
+.erp-menu { padding: 16px 0; background: #24344d; color: #fff; }
+.erp-menu h2 { margin: 0 0 10px; padding: 0 18px; font-size: 14px; color: #b9c8dd; }
+.erp-menu button { display: block; width: 100%; padding: 11px 18px; border-radius: 0; text-align: left; background: transparent; }
+.erp-menu button:hover { background: #31445f; }
+.erp-menu button:focus-visible { outline-offset: -3px; }
+.erp-menu button[aria-current] { background: var(--accent); font-weight: 600; box-shadow: inset 4px 0 #fbb829; }
+.erp-work { padding: 16px 20px 24px; }
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); margin: 0 0 14px; background: var(--card); border: 1px solid #c3cddb; }
+.kpis div { padding: 10px 14px; border-left: 1px solid var(--line); }
+.kpis div:first-child { border-left: 0; }
+.kpis dt { color: var(--muted); font-size: 12px; }
+.kpis dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.c-ok { color: var(--ok); } .c-stale { color: var(--stale); } .c-off { color: var(--off); }
+.erp-panel { background: var(--card); border: 1px solid #c3cddb; }
+.erp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid #c3cddb; }
+.erp-bar h2 { flex: 1; margin: 0; font-size: 16px; }
+.erp-bar button { border-radius: 3px; font-size: 13px; }
+button.plain { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px #aab7c8; }
+button.plain:hover { background: var(--bg); }
+.erp-cond { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 10px 12px; background: #f1f5fa; border-bottom: 1px solid #c3cddb; }
+.erp-cond label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.erp-cond select, .erp-cond input { height: 30px; min-width: 120px; padding: 0 8px; font: inherit; font-weight: 400; color: var(--ink);
+                                    background: #fff; border: 1px solid #aab7c8; border-radius: 3px; }
+.erp-grid { overflow: auto; max-height: calc(100vh - 372px); min-height: 220px; }
+.erp-grid table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.erp-grid th, .erp-grid td { padding: 6px 10px; text-align: left; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.erp-grid thead th { position: sticky; top: 0; padding: 0; background: #dfe7f2; border-color: #c3cddb; }
+.erp-grid th button { width: 100%; padding: 7px 10px; border-radius: 0; text-align: inherit; font-weight: 600; background: transparent; color: var(--ink); }
+.erp-grid th button:hover { background: #cfdbeb; }
+.erp-grid th button:focus-visible { outline-offset: -3px; }
+.erp-grid .r { text-align: right; }
+.erp-grid .no { width: 44px; text-align: center; color: var(--muted); background: #f1f5fa; }
+.erp-grid thead .no { background: #dfe7f2; }
+.erp-grid tbody tr:hover td { background: #e8f1fd; }
+.erp-grid tfoot td { position: sticky; bottom: 0; font-weight: 700; background: #fff6dc; border-top: 1px solid #c3cddb; }
+.erp-grid .empty { padding: 40px; text-align: center; color: var(--muted); }
+.st::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: currentColor; }
+.st.online { color: var(--ok); } .st.stale { color: var(--stale); } .st.offline { color: var(--off); }
+.erp-status { display: flex; justify-content: space-between; padding: 6px 12px; font-size: 12px; color: var(--muted); background: #f1f5fa; border-top: 1px solid #c3cddb; }
+
+@media (max-width: 900px) { .erp { grid-template-columns: minmax(0, 1fr); align-content: start; } .erp-menu { display: flex; overflow-x: auto; padding: 0; } .erp-menu h2 { display: none; }
+  .erp-menu button { width: auto; flex: none; } .erp-work { padding: 12px; } .kpis { grid-template-columns: repeat(3, 1fr); } .erp-grid { max-height: none; } }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } aside, .topbar { position: static; } }
 @media (max-width: 480px) { .login-brand { top: 24px; left: 20px; } .login form { padding: 36px 24px 28px; } }

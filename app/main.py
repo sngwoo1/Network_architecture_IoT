@@ -3,6 +3,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import time
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -20,6 +21,18 @@ from store import Store
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("app")
+
+
+class HideToken(logging.Filter):
+    """SSE 는 주소에 ?token=<JWT> 를 붙인다 → 접근 로그에는 값을 가리고 남긴다."""
+    def filter(self, record):
+        if isinstance(record.args, tuple):
+            record.args = tuple(re.sub(r"(token=)[^&\s]+", r"\1***", a) if isinstance(a, str) else a
+                                for a in record.args)
+        return True                      # 줄 자체는 버리지 않는다
+
+
+logging.getLogger("uvicorn.access").addFilter(HideToken())
 
 os.makedirs(os.path.dirname(settings.DB_PATH) or ".", exist_ok=True)
 store = Store(settings.DB_PATH)

@@ -41,7 +41,41 @@
   </header>
   <nav id="room-tabs" class="tabs" aria-label="방 선택"></nav>
   </div>
-  <main>
+  <section id="erp" class="erp" aria-label="통합정보" hidden>
+    <nav id="erp-menu" class="erp-menu" aria-label="통합정보 메뉴">
+      <h2>통합정보</h2>
+      <button data-menu="devices">기기 현황</button>
+      <button data-menu="rooms">방별 집계</button>
+      <button data-menu="alerts">경보 이력</button>
+      <button data-menu="events">이벤트 기준</button>
+    </nav>
+    <div class="erp-work">
+      <dl class="kpis">
+        <div><dt>전체 기기</dt><dd id="k-dev">-</dd></div>
+        <div><dt>정상</dt><dd id="k-ok" class="c-ok">-</dd></div>
+        <div><dt>수신 지연</dt><dd id="k-stale" class="c-stale">-</dd></div>
+        <div><dt>연결 끊김</dt><dd id="k-off" class="c-off">-</dd></div>
+        <div><dt>전력 합계(W)</dt><dd id="k-power">-</dd></div>
+        <div><dt>누적 경보</dt><dd id="k-alert">-</dd></div>
+      </dl>
+      <div class="erp-panel">
+        <div class="erp-bar">
+          <h2 id="erp-title"></h2>
+          <button id="erp-reset" class="plain">조건 초기화</button>
+          <button id="erp-csv">엑셀(CSV) 내려받기</button>
+        </div>
+        <div class="erp-cond">
+          <label>방 <select id="f-room"></select></label>
+          <label>종류 <select id="f-kind"></select></label>
+          <label>상태 <select id="f-status"></select></label>
+          <label>검색어 <input id="f-word" type="search" placeholder="기기 번호, 내용"></label>
+        </div>
+        <div class="erp-grid"><table><thead id="erp-head"></thead><tbody id="erp-body"></tbody><tfoot id="erp-foot"></tfoot></table></div>
+        <div class="erp-status"><span id="erp-count"></span><span id="erp-time"></span></div>
+      </div>
+    </div>
+  </section>
+  <main id="dash">
     <div id="rooms" class="rooms"></div>
     <aside>
       <h2>경보 <span id="alert-count" class="count">0</span></h2>
@@ -52,5 +86,6 @@
   </main>
 </section>
 <script src="/app.js"></script>
+<script src="/erp.js"></script>
 </body>
 </html>
