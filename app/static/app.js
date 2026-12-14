@@ -2,18 +2,20 @@
 "use strict";
 
 const API = "/api/v1";
-const HIST = 60;                       // 기기별로 그래프에 남길 점 개수
+const CARD_MS = 5 * 60 * 1000;         // 카드 그래프가 보여 주는 구간 (최근 5분)
+const HIST = 1000;                     // 기기별로 메모리에 남길 점의 최대 개수
 const state = {
   token: sessionStorage.getItem("token"),
   role: sessionStorage.getItem("role"),
   devices: new Map(),                  // device_id → {device_id,type,room,status,last_seen}
   latest: new Map(),                   // device_id → data
-  hist: new Map(),                     // device_id → [number]
+  hist: new Map(),                     // device_id → [{t: 수신 시각, v: 값}]
   alerts: [],
   alertingDevs: new Set(),
   room: null,                          // 상단 바에서 고른 방 (null = 전체)
   erp: false,                          // 통합정보 화면을 보고 있는가 (erp.js)
   es: null,
+  pressing: false,                     // 카드를 누르는 중 (누르는 동안 다시 그리면 클릭이 사라진다)
   dirty: true,
 };
 const $ = (id) => document.getElementById(id);
@@ -45,7 +47,7 @@ const VIEW = {
   door: (d) => [d.state === "open" ? "열림" : "닫힘", d.state === "open" ? 1 : 0],
   power: (d) => [`${d.power} W`, d.power],
   vent: (d) => [`${d.state === "on" ? "켜짐" : "꺼짐"} · ${d.power} W`, d.power],
-  imu: () => ["가속도 센서", null],
+  imu: () => ["낙상 감지용", null],
 };
 
 // ── 로그인 ──
@@ -105,10 +107,12 @@ async function loadAlerts() {
   state.dirty = true;
 }
 async function loadHistory() {           // 최근 5분 값으로 그래프 채우기
-  const from = Date.now() - 5 * 60 * 1000;
+  const from = Date.now() - CARD_MS;
   await Promise.all([...state.devices.values()].filter((d) => d.type !== "imu").map(async (d) => {
     const r = await api(`/readings?device_id=${encodeURIComponent(d.device_id)}&from=${from}&limit=10000`);
-    const pts = r.items.map((i) => VIEW[d.type]?.(i.data)[1]).filter((v) => typeof v === "number");
+    const pts = r.items.map((i) => ({ t: i.received_at, v: VIEW[d.type]?.(i.data)[1] })).filter((p) => typeof p.v === "number");
+    const now = state.latest.get(d.device_id);       // 문처럼 드물게 오는 기기는 마지막 값이라도 채운다
+    if (!pts.length && now && d.last_seen && VIEW[d.type]) pts.push({ t: d.last_seen, v: VIEW[d.type](now)[1] });
     state.hist.set(d.device_id, pts.slice(-HIST));
   }));
 }
@@ -125,7 +129,8 @@ function connectSSE() {
     const v = VIEW[r.type]?.(r.data)[1];
     if (typeof v === "number") {
       const h = state.hist.get(r.device_id) || [];
-      h.push(v); if (h.length > HIST) h.shift();
+      h.push({ t: r.received_at, v });
+      while (h.length > HIST || (h.length > 1 && h[1].t < Date.now() - CARD_MS)) h.shift();   // 구간 밖은 하나만 남긴다
       state.hist.set(r.device_id, h);
     }
     const d = state.devices.get(r.device_id);
@@ -146,22 +151,8 @@ function connectSSE() {
 
 // ── 그리기 ──
 function renderLoop() {
-  if (state.dirty) { state.dirty = false; render(); }
+  if (state.dirty && !state.pressing) { state.dirty = false; render(); }
   requestAnimationFrame(renderLoop);
-}
-
-function sparkline(points) {
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 100 30"); svg.setAttribute("preserveAspectRatio", "none");
-  if (points.length > 1) {
-    const lo = Math.min(...points), hi = Math.max(...points), span = hi - lo || 1;
-    const pl = document.createElementNS(NS, "polyline");
-    pl.setAttribute("points", points.map((v, i) =>
-      `${(i / (points.length - 1)) * 100},${28 - ((v - lo) / span) * 26}`).join(" "));
-    svg.appendChild(pl);
-  }
-  return svg;
 }
 
 function render() {
@@ -183,6 +174,7 @@ function render() {
     return;
   }
   const root = $("rooms");
+  const focused = root.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
   root.replaceChildren();
   for (const room of state.room === null ? rooms : [state.room]) {
     const box = el("div", "room");
@@ -194,12 +186,15 @@ function render() {
     box.appendChild(grid);
     root.appendChild(box);
   }
+  if (focused) root.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 
   const ul = $("alerts");
   ul.replaceChildren();
   for (const a of state.alerts.slice(0, 50)) {
     const li = el("li");
-    li.appendChild(el("div", null, `${a.type} · ${a.device_id} (${a.room})`));
+    const who = el("div", "who");
+    who.append(el("b", null, ALERT_KO[a.type] || a.type), el("span", null, `${TYPE_KO[state.devices.get(a.device_id)?.type] || ""} ${a.device_id} · 방 ${a.room}`.trim()));
+    li.appendChild(who);
     li.appendChild(el("div", null, a.message));
     li.appendChild(el("div", "t", `시작 ${fmtTime(a.started_at)} · 생성 ${fmtTime(a.created_at)}`));
     ul.appendChild(li);
@@ -232,12 +227,16 @@ function renderTabs(rooms) {
 function deviceCard(d) {
   const card = el("div", "dev" + (state.alertingDevs.has(d.device_id) ? " alerting" : ""));
   const top = el("div", "top");
-  top.appendChild(el("span", "id", d.device_id));
-  top.appendChild(el("span", `badge ${d.status}`, d.status));
+  card.dataset.id = d.device_id;
+  const id = el("button", "id");                  // 키보드로도 상세 창을 열 수 있게 버튼으로 둔다
+  id.append(typeIcon(d.type), deviceName(d));
+  id.dataset.focus = d.device_id; id.title = "그래프와 경보 이력 보기";
+  top.appendChild(id);
+  top.appendChild(el("span", `badge ${d.status}`, STATUS_BADGE[d.status] || d.status));
   card.appendChild(top);
   const data = state.latest.get(d.device_id);
   card.appendChild(el("div", "val", data && VIEW[d.type] ? VIEW[d.type](data)[0] : "-"));
-  if (d.type !== "imu") card.appendChild(sparkline(state.hist.get(d.device_id) || []));
+  card.appendChild(cardChart(d));
   if (CARD_RULE[d.type]) card.appendChild(el("div", "rule", `경보 조건: ${CARD_RULE[d.type]}`));
   card.appendChild(el("div", "seen", `마지막 수신 ${fmtTime(d.last_seen)}`));
   if (d.type === "vent") card.appendChild(ventControls(d));
@@ -253,6 +252,7 @@ function ventControls(d) {
   }
   for (const action of ["on", "off"]) {
     const b = el("button", null, action === "on" ? "켜기" : "끄기");
+    b.dataset.focus = `${d.device_id}/${action}`;
     b.addEventListener("click", () => sendCommand(d.device_id, action));
     box.appendChild(b);
   }
@@ -275,5 +275,8 @@ async function sendCommand(id, action) {
   }
   state.dirty = true;
 }
+
+$("rooms").addEventListener("pointerdown", () => { state.pressing = true; });
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, () => setTimeout(() => { state.pressing = false; }));
 
 if (state.token) start().catch(() => logout());

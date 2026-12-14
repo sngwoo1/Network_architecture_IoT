@@ -10,6 +10,7 @@
 <section id="login-view" class="login">
   <div class="login-brand"><span class="mark" aria-hidden="true"></span>Smart Campus IoT</div>
   <form id="login-form">
+    <img class="peek" src="/hwaebuli.png" alt="인천대학교 캐릭터 횃불이" width="248" height="360">
     <h1>로그인</h1>
     <p class="welcome"><b>스마트 캠퍼스 IoT</b>에 오신 것을 환영합니다</p>
     <div class="field">
@@ -29,9 +30,12 @@
 <section id="app-view" hidden>
   <div class="topbar">
   <header>
-    <div>
+    <div class="title">
+      <img src="/hwaebuli.png" alt="" width="248" height="360">
+      <div>
       <h1>스마트 캠퍼스 대시보드</h1>
       <div class="meta">prefix <b id="prefix">-</b> · 학번 <b id="sid">-</b> · <span id="who"></span></div>
+      </div>
     </div>
     <div class="right">
       <div id="clock" class="clock"></div>
@@ -85,7 +89,31 @@
     </aside>
   </main>
 </section>
+<dialog id="detail" aria-labelledby="d-title">
+  <div class="d-head">
+    <div><h2 id="d-title"></h2><div id="d-sub" class="d-sub"></div></div>
+    <span id="d-status" class="badge"></span>
+    <button id="d-close" class="plain">닫기</button>
+  </div>
+  <div class="d-body">
+    <div class="d-row"><h3 id="d-metric"></h3><b id="d-now" class="d-now"></b><div id="d-range" class="d-range" aria-label="기간"></div></div>
+    <div id="d-chart" class="d-chart"></div>
+    <div class="d-key"><span id="d-key"><i></i>빨간 세로선: 경보가 시작된 시각</span></div>
+    <div class="d-row"><h3>경보 이력</h3><span id="d-rule" class="d-sub"></span></div>
+    <dl class="d-sum">
+      <div><dt>누적</dt><dd id="d-total"></dd></div>
+      <div><dt>오늘</dt><dd id="d-today"></dd></div>
+      <div><dt>마지막 발생</dt><dd id="d-last"></dd></div>
+    </dl>
+    <p id="d-none" class="nodata">발생한 경보가 없습니다</p>
+    <div id="d-table" class="erp-grid d-grid"><table>
+      <thead><tr><th class="no">No</th><th>발생 시각</th><th>경보 종류</th><th>내용</th></tr></thead>
+      <tbody id="d-alerts"></tbody>
+    </table></div>
+  </div>
+</dialog>
 <script src="/app.js"></script>
 <script src="/erp.js"></script>
+<script src="/detail.js"></script>
 </body>
 </html>

@@ -5,6 +5,32 @@
 const TYPE_KO = { env: "온습도", co2: "이산화탄소", occupancy: "재실 인원", door: "출입문", power: "전력", imu: "가속도", vent: "환기장치" };
 const ALERT_KO = { overheat: "과열", co2_high: "CO2 초과", overload: "과부하", over_capacity: "정원 초과", door_open_long: "문 열림 지속", fall: "낙상 의심" };
 const STATUS_KO = { online: "정상", stale: "수신 지연", offline: "연결 끊김" };
+const STATUS_BADGE = { online: "정상", stale: "수신 지연 · stale", offline: "연결 끊김 · offline" };   // 카드용: 명세의 상태 이름도 함께
+
+// 기기 이름: 한글 종류를 크게, 기기 번호를 작게. 모르는 종류는 원래 이름을 그대로 보인다
+function deviceName(d) {
+  const box = el("span", "name");
+  box.append(el("b", null, TYPE_KO[d.type] || d.type), el("small", null, d.device_id));
+  return box;
+}
+// 종류별 아이콘 (24×24 선 그림, 직접 그림)
+const ICONS = {
+  env: "M10 13.5V5a2 2 0 1 1 4 0v8.5a4.5 4.5 0 1 1-4 0zM12 9v8",
+  co2: "M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6-1.2A4.6 4.6 0 0 1 17 18z",
+  occupancy: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8",
+  door: "M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14.5 12v.5",
+  power: "M13 2.5 5 13.5h6l-1 8 8-11h-6z",
+  imu: "M2.5 12h4l2.5-7 5 14 2.5-7h5",
+  vent: "M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2.2 2.2 0 1 1-2.2 2.2",
+};
+function typeIcon(type) {
+  const box = el("span", "ico"), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+  path.setAttribute("d", ICONS[type] || "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z");
+  svg.appendChild(path); box.appendChild(svg);
+  return box;
+}
 
 // 이벤트가 생기는 조건 (안내용). 실제 판정은 서버 state.py · settings.py 가 한다 → 기준을 바꾸면 여기도 함께 고친다.
 // [이벤트, 구분, 대상 기기, 발생 조건, 끝나는 조건, 경보 type 또는 기기 status]
