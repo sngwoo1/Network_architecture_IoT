@@ -31,7 +31,12 @@ app/
 ├── state.py       기기 상태(online/stale/offline) · 경보 구간 판정
 ├── store.py       SQLite (쓰기 전용 스레드 + 묶음 커밋)
 ├── settings.py    환경 변수와 설계 수치 (stale 30/90초, 경보 병합 60초, ack 대기 5/12초 …)
-└── static/        대시보드 (index.html · app.js · style.css)
+└── static/        대시보드
+    ├── index.html · style.css
+    ├── app.js     로그인 · 실시간(SSE) · 방별 화면 · 경보 목록 · 환기장치 제어
+    ├── erp.js     통합정보 (기기 현황 · 방별 집계 · 경보 이력 · 이벤트 기준)
+    ├── detail.js  기기 카드 그래프 · 기기 상세 창
+    └── login-bg.jpg · hwaebuli.png   배경 사진 · 캐릭터 (출처: 인천대학교)
 ```
 
 ## 자가 채점

@@ -103,7 +103,15 @@ svg .grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-str
 aside { background: var(--card); border-radius: 14px; padding: 2px 18px 18px; border: 1px solid var(--line);
         align-self: start; position: sticky; top: 144px; }
 .alerts { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow: auto; }
-.alerts li { border-left: 3px solid var(--off); padding: 6px 8px; margin-bottom: 6px; background: #fff7f7; }
+.alerts li { position: relative; border-left: 3px solid var(--off); padding: 6px 34px 6px 8px; margin-bottom: 6px; background: #fff7f7; }
+.alerts .x { position: absolute; top: 3px; right: 3px; width: 28px; height: 28px; padding: 0; background: none; color: var(--muted); font-size: 13px; }
+.alerts .x:hover { background: #fbdcdc; color: var(--off); }
+.aside-head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.aside-head h2 { margin: 0; }
+.aside-head button { padding: 4px 10px; font-size: 12px; }
+button.link { padding: 4px 0; background: none; color: var(--link); font-size: 12px; }
+button.link:hover { text-decoration: underline; }
+.count.zero { background: #8a94a6; }
 .alerts .who { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
 .alerts .who span { color: var(--muted); font-size: 12px; }
 .alerts li .t { color: var(--muted); font-size: 12px; }

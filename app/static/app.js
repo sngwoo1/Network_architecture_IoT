@@ -104,6 +104,7 @@ async function loadDevices() {
 }
 async function loadAlerts() {
   state.alerts = (await api("/alerts")).items;
+  loadHidden();
   state.dirty = true;
 }
 async function loadHistory() {           // 최근 5분 값으로 그래프 채우기
@@ -188,19 +189,49 @@ function render() {
   }
   if (focused) root.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 
-  const ul = $("alerts");
-  ul.replaceChildren();
-  for (const a of state.alerts.slice(0, 50)) {
-    const li = el("li");
-    const who = el("div", "who");
-    who.append(el("b", null, ALERT_KO[a.type] || a.type), el("span", null, `${TYPE_KO[state.devices.get(a.device_id)?.type] || ""} ${a.device_id} · 방 ${a.room}`.trim()));
-    li.appendChild(who);
-    li.appendChild(el("div", null, a.message));
-    li.appendChild(el("div", "t", `시작 ${fmtTime(a.started_at)} · 생성 ${fmtTime(a.created_at)}`));
-    ul.appendChild(li);
-  }
-  $("alert-count").textContent = state.alerts.length;
+  renderAlerts();
 }
+
+// ── 메인 화면의 경보 목록 ──
+// 지우기는 이 브라우저의 화면에서만 숨긴다. DB·API·통합정보의 경보 이력은 그대로다
+const hiddenKey = () => `hiddenAlerts:${state.role}`;
+let hidden = new Set(), alertKey = null;
+function loadHidden() {                  // 서버에 더 이상 없는 경보의 id 는 버린다 (계속 쌓이지 않게)
+  let ids = [];
+  try { ids = JSON.parse(localStorage.getItem(hiddenKey())) || []; } catch { /* 저장된 값이 깨졌으면 숨긴 것이 없는 것으로 본다 */ }
+  hidden = new Set(state.alerts.map((a) => a.alert_id).filter((id) => ids.includes(id)));
+}
+function setHidden(ids) {
+  hidden = ids;
+  try { localStorage.setItem(hiddenKey(), JSON.stringify([...ids])); } catch { /* 저장이 막힌 브라우저: 새로고침 전까지만 숨는다 */ }
+  renderAlerts();
+}
+function renderAlerts() {
+  const shown = state.alerts.filter((a) => !hidden.has(a.alert_id)), list = shown.slice(0, 50);
+  const key = JSON.stringify([shown.length, hidden.size, state.devices.size, list.map((a) => a.alert_id)]);
+  if (key === alertKey) return;          // 바뀐 것이 없으면 그대로 둔다 (버튼을 누르는 중에 사라지지 않게)
+  alertKey = key;
+  $("alert-count").textContent = shown.length;
+  $("alert-count").classList.toggle("zero", !shown.length);
+  $("alerts-clear").hidden = !shown.length;
+  $("alerts-none").hidden = !!shown.length;
+  $("alerts-restore").hidden = !hidden.size;
+  $("alerts-restore").textContent = `지운 경보 ${hidden.size}건 다시 보기`;
+  $("alerts").replaceChildren(...list.map((a) => {
+    const li = el("li"), who = el("div", "who"), x = el("button", "x", "✕");
+    who.append(el("b", null, ALERT_KO[a.type] || a.type), el("span", null, `${TYPE_KO[state.devices.get(a.device_id)?.type] || ""} ${a.device_id} · 방 ${a.room}`.trim()));
+    x.title = "화면에서 지우기"; x.setAttribute("aria-label", `${ALERT_KO[a.type] || a.type} ${a.device_id} 경보를 화면에서 지우기`);
+    x.addEventListener("click", () => {
+      const at = [...$("alerts").children].indexOf(li);
+      setHidden(new Set(hidden).add(a.alert_id));
+      ($("alerts").children[Math.min(at, $("alerts").children.length - 1)]?.querySelector(".x") || $("alerts-restore")).focus({ preventScroll: true });
+    });
+    li.append(who, el("div", null, a.message), el("div", "t", `시작 ${fmtTime(a.started_at)} · 생성 ${fmtTime(a.created_at)}`), x);
+    return li;
+  }));
+}
+$("alerts-clear").addEventListener("click", () => { setHidden(new Set(state.alerts.map((a) => a.alert_id))); $("alerts-restore").focus({ preventScroll: true }); });
+$("alerts-restore").addEventListener("click", () => { setHidden(new Set()); $("alerts-clear").focus({ preventScroll: true }); });
 
 // 상단 바: 방 이름을 코드에 적지 않고 기기 목록에서 만든다 → 방이 늘거나 이름이 바뀌어도 그대로 동작
 let tabKey = "";

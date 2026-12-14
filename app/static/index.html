@@ -82,8 +82,13 @@
   <main id="dash">
     <div id="rooms" class="rooms"></div>
     <aside>
-      <h2>경보 <span id="alert-count" class="count">0</span></h2>
+      <div class="aside-head">
+        <h2>경보 <span id="alert-count" class="count">0</span></h2>
+        <button id="alerts-clear" class="plain" title="화면에서만 지웁니다. 기록은 통합정보의 경보 이력에 남습니다" hidden>모두 지우기</button>
+      </div>
       <ul id="alerts" class="alerts"></ul>
+      <p id="alerts-none" class="nodata" hidden>표시할 경보가 없습니다</p>
+      <button id="alerts-restore" class="link" hidden></button>
       <h2>처리 통계</h2>
       <div id="stats" class="stats"></div>
     </aside>
